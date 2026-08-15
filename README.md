@@ -70,15 +70,17 @@ at the top of a file with no heading above it parses to nothing.
 ```markdown
 ## pigments
 
-- music      #B33A2B  Church music
-- liturgy    #C4562F  Liturgy & Anaphoras
-- reference  #3F7159  Reference library
+- music      #C13D34  Church music
+- liturgy    #C9690C  Liturgy & Anaphoras
+- reference  #006A66  Reference library
 ```
 
 `- <id>  [#hex]  [label]`. The colour and the label are both optional; an id on its own
-is legal and gets a grey default. Colour is what the renderer uses to encode cluster
-membership, so pick colours that mean something — this atlas uses the pigments an
-Ethiopian scribe actually had on the desk.
+is legal and gets a grey default. Colour is the renderer's only encoding of cluster
+membership, and it is the one place colour is used at all — the interface chrome is
+deliberately achromatic so nothing competes with your categories. Pick hues that are
+distinguishable at small sizes; the shipped atlas uses a 17-step OKLCH scale at roughly
+even lightness and chroma.
 
 If you skip the section entirely, clusters are invented from whatever `@names` appear
 on your nodes and given colours from a fallback palette.
@@ -232,8 +234,8 @@ should emit.
 and `links` / `source` / `target` for `edges` / `from` / `to` — so most graph JSON from
 other tools loads without conversion.
 
-The two formats round-trip: this atlas parses from Markdown to exactly the 779 nodes and
-865 edges of its JSON, with no field drift.
+The two formats round-trip: this atlas parses from Markdown to exactly the 848 nodes and
+934 edges of its JSON, with no field drift.
 
 ---
 
@@ -247,8 +249,8 @@ base: https://www.ethiopianorthodox.org/
 
 ## pigments
 
-- music    #B33A2B  Church music
-- liturgy  #C4562F  Liturgy & Anaphoras
+- music    #C13D34  Church music
+- liturgy  #C9690C  Liturgy & Anaphoras
 
 ## map
 
