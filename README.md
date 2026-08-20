@@ -7,6 +7,10 @@ carries four things: an `id`, a `title`, a `desc`, and a `link`. Two optional ex
 You can author a map as JSON, but Markdown is the format meant for hands. Drop a `.md`
 file onto `nodemap-engine.html` and it renders.
 
+If you would rather not write any of it, switch the engine to **Build** mode and draw the
+map instead: click to place nodes, click two nodes to link them, fill in the fields, then
+export to either format. The syntax below is what that export produces.
+
 ---
 
 ## The shortest map that works
@@ -223,12 +227,19 @@ should emit.
       "desc": "Where everything starts.",
       "link": "https://example.org/",
       "type": "page",
-      "cluster": "site"
+      "cluster": "site",
+      "x": 0,
+      "y": 0
     }
   ],
   "edges": [{ "from": "root", "to": "music", "kind": "contains" }]
 }
 ```
+
+Nodes may also carry optional numeric `x` and `y`. When every node has them, the engine
+treats the map as hand-placed and renders it exactly as drawn instead of running a layout.
+Build mode always writes them; the Markdown format deliberately does not carry positions,
+so a map exported as `.md` is re-laid-out on load.
 
 `name` is accepted as an alias for `title`, `url` for `link`, `description` for `desc`,
 and `links` / `source` / `target` for `edges` / `from` / `to` — so most graph JSON from
@@ -287,3 +298,27 @@ title: …  subtitle: …  base: …
   - nested node           becomes a contains link
 ## anything else          ignored
 ```
+
+
+---
+
+## Building one without writing syntax
+
+Build mode in `nodemap-engine.html` is the visual equivalent of everything above.
+
+| Tool | What it does |
+| --- | --- |
+| Select | Click a node to edit it; drag to move it. Double-click empty space to add. |
+| Add node | Click anywhere to drop a new node there. |
+| Connect | Click the source, then the target. Esc cancels a half-made link. |
+| Delete | Click a node or a link to remove it. |
+
+The right panel edits the selected node's title, note, link, kind, section and id, and
+lists its links with a remove button on each. The left panel edits the map's title,
+subtitle and base URL, and manages sections — add one, rename it, or change its colour
+with the swatch, which updates the graph immediately.
+
+Everything is undoable with the Undo button or Ctrl/Cmd-Z, and Delete removes the
+selected node. **Nothing is saved anywhere**: the map lives in the page until you press
+Export JSON or Export Markdown, so export before you close the tab. Import file loads a
+map back in to keep working on it.

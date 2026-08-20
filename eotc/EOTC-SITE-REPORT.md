@@ -225,7 +225,7 @@ The honest limits:
 
 | File | What it is |
 | --- | --- |
-| `nodemap-engine.html` | The renderer. Self-contained, atlas embedded, opens in any browser. |
+| `nodemap-engine.html` | The renderer, plus a Build mode for drawing new maps. Self-contained, atlas embedded, opens in any browser. |
 | `eotc-atlas.json` | The map as data, `nodemap/1` format. This is the import. |
 | `eotc-atlas.md` | The same map in nodemap Markdown, hand-editable. |
 | `NODEMAP-MD-GUIDE.md` | The Markdown format spec. |

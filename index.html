@@ -117,21 +117,22 @@ button{ cursor:pointer; background:none; border:0; padding:0 }
 .sr{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap }
 
 /* ── app frame ─────────────────────────────────────────────────────── */
+.app > *{ min-width:0 }
 .app{
   display:grid; height:100dvh;
-  grid-template-columns:var(--rail-w) 1fr;
-  grid-template-rows:var(--topbar-h) 1fr auto;
+  grid-template-columns:var(--rail-w) minmax(0,1fr);
+  grid-template-rows:var(--topbar-h) minmax(0,1fr) auto;
   grid-template-areas:"top top" "rail stage" "status status";
 }
 
 /* ── top bar ───────────────────────────────────────────────────────── */
 .top{
-  grid-area:top; display:flex; align-items:center; gap:var(--sp-3);
+  grid-area:top; display:flex; align-items:center; gap:var(--sp-3); min-width:0;
   padding:0 var(--sp-4); background:var(--surface);
   border-bottom:1px solid var(--line);
   padding-top:env(safe-area-inset-top);
 }
-.brand{ display:flex; align-items:baseline; gap:var(--sp-2); min-width:0 }
+.brand{ display:flex; align-items:baseline; gap:var(--sp-2); min-width:0; flex:0 1 auto; overflow:hidden }
 .brand b{ font-weight:600; font-size:14px; letter-spacing:-0.01em; white-space:nowrap }
 .brand span{
   font-size:12px; color:var(--ink-3); white-space:nowrap; overflow:hidden;
@@ -201,6 +202,7 @@ button{ cursor:pointer; background:none; border:0; padding:0 }
   text-transform:uppercase; color:var(--ink-3);
 }
 .panel-head .n{ font-family:var(--mono); font-size:11px; color:var(--ink-3) }
+.panel-head .btn{ height:26px; padding:0 9px; font-size:12px }
 .panel-body{ padding:0 var(--sp-3) var(--sp-3) }
 
 .legend{ list-style:none; margin:0; padding:0 }
@@ -249,6 +251,84 @@ button{ cursor:pointer; background:none; border:0; padding:0 }
 .tnode .dot{ width:8px; height:8px; border-radius:3px; flex:0 0 auto }
 .tnode .t{ flex:1 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .tnode .cnt{ font-family:var(--mono); font-size:10.5px; color:var(--ink-3); flex:0 0 auto }
+
+/* ── rail resizer ──────────────────────────────────────────────────── */
+.rail{ position:relative }
+.rail-resize{
+  position:absolute; top:0; right:-3px; bottom:0; width:7px; z-index:5;
+  cursor:col-resize; touch-action:none;
+}
+.rail-resize::after{
+  content:""; position:absolute; inset:0 3px; background:transparent;
+  transition:background var(--t-fast) var(--ease);
+}
+.rail-resize:hover::after, .rail-resize.active::after{ background:var(--ink) }
+
+/* ── marquee: only when the label actually overflows ───────────────── */
+.mq{ overflow:hidden; white-space:nowrap; min-width:0 }
+.mq > span{ display:inline-block; will-change:transform }
+.mq.over:hover > span, .mq.over.run > span{
+  animation:mq-slide var(--mq-dur, 4s) linear infinite alternate;
+}
+@keyframes mq-slide{
+  0%,12%   { transform:translateX(0) }
+  88%,100% { transform:translateX(calc(-1 * var(--mq-d, 0px))) }
+}
+@media (prefers-reduced-motion: reduce){
+  .mq.over:hover > span, .mq.over.run > span{ animation:none }
+  .mq.over:hover{ overflow:visible }
+}
+
+/* ── build mode ────────────────────────────────────────────────────── */
+.field{ margin-bottom:var(--sp-3) }
+.field label{
+  display:block; font-size:11px; font-weight:600; letter-spacing:.03em;
+  text-transform:uppercase; color:var(--ink-3); margin-bottom:5px;
+}
+.field input[type=text], .field input[type=url], .field textarea, .field select{
+  width:100%; padding:8px 10px; border-radius:var(--r-1);
+  border:1px solid var(--line-2); background:var(--bg); color:var(--ink);
+  font-size:13px; font-family:inherit; outline:0;
+  transition:border-color var(--t-fast) var(--ease);
+}
+.field textarea{ resize:vertical; min-height:72px; line-height:1.5 }
+.field input:focus, .field textarea:focus, .field select:focus{
+  border-color:var(--ink); box-shadow:0 0 0 1px var(--ink);
+}
+.field .hint{ font-size:11.5px; color:var(--ink-3); margin-top:4px }
+.row{ display:flex; gap:var(--sp-2) }
+.row > *{ flex:1 1 0; min-width:0 }
+.tools{ display:flex; flex-wrap:wrap; gap:5px; padding:0 6px }
+.cl-edit{ list-style:none; margin:0; padding:0 }
+.cl-edit li{ display:flex; align-items:center; gap:8px; padding:4px 6px; border-radius:var(--r-1) }
+.cl-edit li:hover{ background:var(--surface-2) }
+.cl-edit input[type=color]{
+  width:22px; height:22px; padding:0; border:1px solid var(--line-2);
+  border-radius:5px; background:none; cursor:pointer; flex:0 0 auto;
+}
+.cl-edit input[type=text]{
+  flex:1 1 auto; min-width:0; border:0; background:none; font-size:12.5px;
+  padding:3px 4px; border-radius:4px; outline:0; color:var(--ink);
+}
+.cl-edit input[type=text]:focus{ background:var(--bg); box-shadow:0 0 0 1px var(--ink) }
+.cl-edit .x{ flex:0 0 auto; width:22px; height:22px; border-radius:4px; color:var(--ink-3) }
+.cl-edit .x:hover{ background:var(--surface-3); color:var(--danger) }
+.build-empty{ padding:var(--sp-5) var(--sp-4); text-align:center; color:var(--ink-2) }
+.build-empty h4{ margin:0 0 6px; font-size:14px; font-weight:600; color:var(--ink) }
+.build-empty p{ margin:0; font-size:12.5px; line-height:1.55 }
+.linking{
+  position:absolute; left:50%; top:var(--sp-4); transform:translateX(-50%);
+  z-index:var(--z-float); background:var(--ink); color:var(--on-ink);
+  padding:7px 13px; border-radius:999px; font-size:12.5px; box-shadow:var(--shadow-2);
+  display:none; align-items:center; gap:8px;
+}
+.linking.on{ display:flex }
+.linking button{ color:var(--on-ink); opacity:.7; text-decoration:underline; font-size:11.5px }
+.linking button:hover{ opacity:1 }
+.modes{ display:inline-flex; padding:2px; gap:2px; background:var(--surface-2);
+  border:1px solid var(--line); border-radius:var(--r-2); flex:0 0 auto }
+.modes .btn{ height:26px; border:0; background:transparent; border-radius:var(--r-1); padding:0 12px }
+.modes .btn[aria-pressed="true"]{ background:var(--ink); color:var(--on-ink) }
 
 /* ── stage ─────────────────────────────────────────────────────────── */
 .stage{ grid-area:stage; position:relative; overflow:hidden; background:var(--canvas) }
@@ -385,10 +465,12 @@ canvas#map{
 @media (max-width: 900px){
   :root{ --topbar-h: 52px }
   .app{
-    grid-template-columns:1fr;
-    grid-template-rows:var(--topbar-h) 1fr auto;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:var(--topbar-h) minmax(0,1fr) auto;
     grid-template-areas:"top" "stage" "status";
   }
+  /* the brand is the first thing to go; the map title already went */
+  .brand{ display:none }
   .rail{
     position:fixed; z-index:var(--z-drawer); top:0; bottom:0; left:0;
     width:min(320px, 86vw); border-right:1px solid var(--line);
@@ -402,14 +484,15 @@ canvas#map{
     padding:var(--sp-3) var(--sp-4); border-bottom:1px solid var(--line);
   }
   .rail-head strong{ font-size:14px }
-  .mini, .status .desk{ display:none }
+  .mini, .status .desk, .rail-resize{ display:none }
+  .tools .btn, .modes .btn{ height:38px }
   .floaters{ bottom:calc(var(--mobar-h, 60px) + var(--sp-3) + env(safe-area-inset-bottom)) }
 
   .brand span{ display:none }
   .top{ padding:0 var(--sp-3); gap:var(--sp-2) }
   .search{ max-width:none; height:40px }
-  .top .btn{ height:40px }
-  .top .btn.icon{ width:40px }
+  .top .btn{ height:40px; flex:0 0 auto }
+  .top .btn.icon{ width:40px; min-width:40px }
   .search kbd{ display:none }
 
   /* inspector as a bottom sheet with three snap points */
@@ -454,6 +537,14 @@ canvas#map{
   .chip{ padding:8px 13px; font-size:12.5px; min-height:38px; display:inline-flex; align-items:center }
   .rail-head .btn.icon, .insp-head .btn.icon{ width:40px; height:40px }
   .rel button{ padding:10px 8px }
+  .panel-head .btn{ height:36px; padding:0 12px }
+  .cl-edit li{ padding:6px }
+  .cl-edit input[type=color]{ width:34px; height:34px }
+  .cl-edit input[type=text]{ min-height:36px; font-size:13.5px }
+  .cl-edit .x{ width:36px; height:36px }
+  .field input[type=text], .field input[type=url], .field select{ min-height:40px }
+  .field textarea{ min-height:88px }
+  .tools .btn{ min-height:38px }
 }
 @media (max-width: 380px){
   .brand b{ display:none }
@@ -487,9 +578,14 @@ canvas#map{
       </button>
     </div>
 
-    <div class="grow desk-only"></div>
+    <div class="grow"></div>
 
-    <div class="seg desk-only" role="group" aria-label="Layout">
+    <div class="modes" role="group" aria-label="Mode">
+      <button class="btn" data-mode="explore" aria-pressed="true">Explore</button>
+      <button class="btn" data-mode="build" aria-pressed="false">Build</button>
+    </div>
+
+    <div class="seg desk-only" id="layoutSeg" role="group" aria-label="Layout">
       <button class="btn" data-layout="radial" aria-pressed="true">Radial</button>
       <button class="btn" data-layout="force" aria-pressed="false">Force</button>
       <button class="btn" data-layout="cluster" aria-pressed="false">Cluster</button>
@@ -511,7 +607,7 @@ canvas#map{
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
       </button>
     </div>
-    <div class="rail-scroll">
+    <div class="rail-scroll" id="railExplore">
       <section class="panel">
         <div class="panel-head"><h2>Sections</h2><span class="n" id="clN"></span></div>
         <div class="panel-body"><ul class="legend" id="legend"></ul></div>
@@ -525,6 +621,59 @@ canvas#map{
         <div class="panel-body"><ul class="tree" id="tree"></ul></div>
       </section>
     </div>
+
+    <div class="rail-scroll" id="railBuild" hidden>
+      <section class="panel">
+        <div class="panel-head"><h2>Tools</h2></div>
+        <div class="panel-body">
+          <div class="tools" id="toolBar">
+            <button class="btn" data-tool="select" aria-pressed="true">Select</button>
+            <button class="btn" data-tool="add" aria-pressed="false">Add node</button>
+            <button class="btn" data-tool="connect" aria-pressed="false">Connect</button>
+            <button class="btn" data-tool="delete" aria-pressed="false">Delete</button>
+          </div>
+          <p class="hint" style="padding:8px 6px 0;font-size:11.5px;color:var(--ink-3);margin:0">
+            Add: click empty space. Connect: click two nodes. Delete: click a node or a link.
+            Drag any node to move it.
+          </p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Map</h2></div>
+        <div class="panel-body">
+          <div class="field"><label for="bTitle">Title</label>
+            <input type="text" id="bTitle" autocomplete="off"></div>
+          <div class="field"><label for="bSub">Subtitle</label>
+            <input type="text" id="bSub" autocomplete="off"></div>
+          <div class="field"><label for="bBase">Base URL</label>
+            <input type="url" id="bBase" placeholder="https://example.org/" autocomplete="off">
+            <div class="hint">Relative links resolve against this.</div></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Sections</h2>
+          <button class="btn" id="bAddCluster">Add</button></div>
+        <div class="panel-body"><ul class="cl-edit" id="clEdit"></ul></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Map actions</h2></div>
+        <div class="panel-body">
+          <div class="tools">
+            <button class="btn" id="bUndo">Undo</button>
+            <button class="btn" id="bRedo">Redo</button>
+            <button class="btn" id="bBlank">New blank map</button>
+            <button class="btn" id="bImport">Import file</button>
+            <button class="btn" id="bJSON">Export JSON</button>
+            <button class="btn" id="bMD">Export Markdown</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="rail-resize desk-only" id="railResize" role="separator"
+         aria-label="Resize sidebar" aria-orientation="vertical" tabindex="0"></div>
   </nav>
 
   <main class="stage" id="stage">
@@ -542,6 +691,9 @@ canvas#map{
       </button>
     </div>
     <div class="tip" id="tip" role="status" aria-live="polite"></div>
+    <div class="linking" id="linking">
+      <span id="linkingText"></span><button id="linkCancel">Cancel</button>
+    </div>
     <div class="empty" id="empty">
       <div>
         <h3>Nothing matches those filters</h3>
@@ -561,11 +713,33 @@ canvas#map{
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
         </button>
       </div>
-      <div class="insp-body">
+      <div class="insp-body" id="inspRead">
         <p class="desc" id="iDesc"></p>
         <div class="actions" id="iActions"></div>
         <dl class="meta" id="iMeta"></dl>
         <div id="iRels"></div>
+      </div>
+      <div class="insp-body" id="inspEdit" hidden>
+        <div class="field"><label for="eTitle">Title</label>
+          <input type="text" id="eTitle" autocomplete="off"></div>
+        <div class="field"><label for="eDesc">Note</label>
+          <textarea id="eDesc" rows="4"></textarea></div>
+        <div class="field"><label for="eLink">Link</label>
+          <input type="url" id="eLink" placeholder="page.html or https://…" autocomplete="off"></div>
+        <div class="row">
+          <div class="field"><label for="eType">Kind</label>
+            <select id="eType"></select></div>
+          <div class="field"><label for="eCluster">Section</label>
+            <select id="eCluster"></select></div>
+        </div>
+        <div class="field"><label for="eId">ID</label>
+          <input type="text" id="eId" autocomplete="off">
+          <div class="hint">Used by links in the Markdown export.</div></div>
+        <div class="actions">
+          <button class="btn" id="eConnect">Connect from here</button>
+          <button class="btn" id="eDelete">Delete node</button>
+        </div>
+        <div id="eRels"></div>
       </div>
     </aside>
   </main>
@@ -581,7 +755,16 @@ canvas#map{
 </div>
 
 <nav class="mobar" id="mobar" aria-label="View controls">
-  <div class="seg" role="group" aria-label="Layout">
+  <div class="tools" id="mobarBuild" hidden style="flex-wrap:nowrap">
+    <button class="btn" data-tool="select" aria-pressed="true">Select</button>
+    <button class="btn" data-tool="add" aria-pressed="false">Add</button>
+    <button class="btn" data-tool="connect" aria-pressed="false">Connect</button>
+    <button class="btn" data-tool="delete" aria-pressed="false">Delete</button>
+    <button class="btn" id="mUndo">Undo</button>
+    <button class="btn" id="mJSON">JSON</button>
+    <button class="btn" id="mMD">MD</button>
+  </div>
+  <div class="seg" id="mobarLayout" role="group" aria-label="Layout">
     <button class="btn" data-layout="radial" aria-pressed="true">Radial</button>
     <button class="btn" data-layout="force" aria-pressed="false">Force</button>
     <button class="btn" data-layout="cluster" aria-pressed="false">Cluster</button>
@@ -12198,7 +12381,8 @@ function oklchToHex(L,C,H){
 /* ── model / state ─────────────────────────────────────────────────── */
 const M = { title:"", subtitle:"", base:"", clusters:[], types:[], nodes:[],
             byId:new Map(), edges:[], kids:new Map(), parents:new Map(), inc:new Map() };
-const S = { layout:"radial", scale:1, tx:0, ty:0, sel:null, hover:null,
+const S = { mode:"explore", tool:"select", linkFrom:null,
+            layout:"radial", scale:1, tx:0, ty:0, sel:null, hover:null,
             collapsed:new Set(), offClusters:new Set(), offTypes:new Set(),
             query:"", matches:new Set(), isolateSet:null,
             dragNode:null, panning:false, touch:false };
@@ -12237,7 +12421,9 @@ function load(obj){
     id:String(n.id), title:String(n.title ?? n.name ?? n.id),
     desc:n.desc||n.description||"", link:n.link||n.url||null,
     type:n.type||"page", cluster:n.cluster||(M.clusters[0]||{}).id||"default",
-    x:0,y:0,vx:0,vy:0,pinned:false }));
+    x:Number.isFinite(n.x)?n.x:0, y:Number.isFinite(n.y)?n.y:0,
+    hasXY:Number.isFinite(n.x)&&Number.isFinite(n.y),
+    vx:0,vy:0,pinned:false }));
   M.byId=new Map(M.nodes.map(n=>[n.id,n]));
   const declared=new Set(M.clusters.map(c=>c.id));
   let hue=20;
@@ -12266,7 +12452,11 @@ function load(obj){
   mapTitle.textContent = M.title;
   document.title = M.title + " — Nodemap";
   sNodes.textContent=M.nodes.length; sEdges.textContent=M.edges.length; clN.textContent=M.clusters.length;
-  closeInspector(true); runLayout(true);
+  closeInspector(true);
+  if(M.nodes.length && M.nodes.every(n=>n.hasXY)){ S.layout="manual"; }
+  else if(S.layout==="manual"){ S.layout="radial"; }
+  runLayout(true);
+  if(S.mode==="build") syncBuild();
 }
 function autoCollapse(){
   S.collapsed.clear();
@@ -12392,7 +12582,8 @@ function forceTick(){
   simTicks++;
 }
 function runLayout(fit){
-  if(S.layout==="radial") layoutRadial();
+  if(S.layout==="manual"){ /* positions are the author's; leave them alone */ }
+  else if(S.layout==="radial") layoutRadial();
   else if(S.layout==="cluster") layoutCluster();
   else if(S.layout==="tree") layoutTree();
   else { layoutRadial(); for(const n of M.nodes){ n.vx=0; n.vy=0; } simTicks=0; }
@@ -12580,6 +12771,8 @@ function paint(){
 
   sZoom.textContent=Math.round(S.scale*100)+"%";
   sShown.textContent=vs.length;
+  sNodes.textContent=M.nodes.length;         /* build mode changes these live */
+  sEdges.textContent=M.edges.length;
   drawMini(vs);
   if(S.layout==="force"&&simTicks<420&&!reduced()){ forceTick(); draw(); }
 }
@@ -12642,7 +12835,7 @@ function buildLegend(){
     const li=document.createElement("li"), b=document.createElement("button");
     b.type="button"; b.setAttribute("aria-pressed", String(!S.offClusters.has(c.id)));
     b.innerHTML=`<span class="sw" style="background:${clusterColor(c.id)}"></span>
-      <span class="t">${esc(c.label)}</span><span class="c">${counts.get(c.id)}</span>`;
+      <span class="t mq"><span>${esc(c.label)}</span></span><span class="c">${counts.get(c.id)}</span>`;
     b.onclick=()=>{
       S.offClusters.has(c.id)?S.offClusters.delete(c.id):S.offClusters.add(c.id);
       b.setAttribute("aria-pressed", String(!S.offClusters.has(c.id)));
@@ -12690,7 +12883,7 @@ function buildTree(){
     if(id===S.sel) tn.setAttribute("aria-current","true");
     if(S.query&&S.matches.has(id)) tn.classList.add("hit");
     tn.innerHTML=`<span class="dot" style="background:${clusterColor(n.cluster)}"></span>
-      <span class="t">${esc(n.title)}</span>${kids.length?`<span class="cnt">${kids.length}</span>`:""}`;
+      <span class="t mq"><span>${esc(n.title)}</span></span>${kids.length?`<span class="cnt">${kids.length}</span>`:""}`;
     tn.onclick=()=>{ select(id,true); if(isMobile()) closeRail(); };
     row.append(tw,tn); li.appendChild(row);
     if(kids.length&&!S.collapsed.has(id)){
@@ -12713,6 +12906,12 @@ function toggleCollapse(id){
 function select(id,centre){
   const n=M.byId.get(id); if(!n) return;
   S.sel=id;
+  if(S.mode==="build"){
+    buildEditor(id);
+    if(centre){ S.tx=centreX()-n.x*S.scale; S.ty=usableH()/2-n.y*S.scale; }
+    buildTree(); draw(); return;
+  }
+  $("inspRead").hidden=false; $("inspEdit").hidden=true;
   let p=M.parents.get(id), changed=false;
   while(p!==undefined){ if(S.collapsed.has(p)){ S.collapsed.delete(p); changed=true; } p=M.parents.get(p); }
   if(changed&&S.layout!=="force") runLayout(false);
@@ -12753,7 +12952,7 @@ function select(id,centre){
       const li=document.createElement("li"), b=document.createElement("button");
       b.type="button";
       b.innerHTML=`<span class="dot" style="background:${clusterColor(t.cluster)}"></span>
-        <span class="t">${esc(t.title)}</span><span class="k">${esc(kind)}</span>`;
+        <span class="t mq"><span>${esc(t.title)}</span></span><span class="k">${esc(kind)}</span>`;
       b.onclick=()=>select(tid,true);
       li.appendChild(b); ul.appendChild(li);
     }
@@ -12781,6 +12980,7 @@ function closeInspector(silent){
   if(wasOpen&&!isMobile()&&!silent) S.tx+=inspW()/2;
   insp.classList.remove("open");
   S.sel=null;
+  $("inspRead").hidden=false; $("inspEdit").hidden=true;
   if(!silent){ buildTree(); draw(); }
 }
 function isolate(id,hops){
@@ -12956,7 +13156,8 @@ function toMarkdown(){
 function toJSON(){
   return JSON.stringify({format:"nodemap/1",title:M.title,subtitle:M.subtitle,
     base:M.base||undefined,clusters:M.clusters,types:M.types,
-    nodes:M.nodes.map(({id,title,desc,link,type,cluster})=>({id,title,desc,link,type,cluster})),
+    nodes:M.nodes.map(n=>({id:n.id,title:n.title,desc:n.desc,link:n.link,
+      type:n.type,cluster:n.cluster,x:Math.round(n.x),y:Math.round(n.y)})),
     edges:M.edges},null,1);
 }
 const slugName=()=>(M.title||"nodemap").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"nodemap";
@@ -13005,6 +13206,27 @@ cv.addEventListener("pointerdown",(e)=>{
     return;
   }
   const p=localXY(e);
+  if(S.mode==="build"){
+    const hitN=nodeAt(p.x,p.y);
+    if(S.tool==="add" && !hitN){ const w=toWorld(p.x,p.y); addNode(w.x,w.y); return; }
+    if(S.tool==="delete"){
+      if(hitN){ deleteNode(hitN.id); return; }
+      const he=edgeAt(p.x,p.y);
+      if(he){ removeEdge(he.from,he.to,he.kind); toast("Link deleted"); return; }
+    }
+    if(S.tool==="connect" && hitN){
+      if(!S.linkFrom){ startLink(hitN.id); }
+      else { addEdge(S.linkFrom,hitN.id,"contains"); S.linkFrom=null; $("linking").classList.remove("on");
+             if(S.sel) select(S.sel,false); }
+      return;
+    }
+    if(hitN){
+      down={x:p.x,y:p.y,tx:S.tx,ty:S.ty,node:hitN,moved:false,shift:e.shiftKey,t:Date.now()};
+      S.dragNode=hitN; hitN.pinned=true; return;
+    }
+    down={x:p.x,y:p.y,tx:S.tx,ty:S.ty,node:null,moved:false,shift:false,t:Date.now()};
+    S.panning=true; stage.classList.add("dragging"); return;
+  }
   const badge=badgeAt(p.x,p.y);
   if(badge){ toggleCollapse(badge.id); return; }
   const n=nodeAt(p.x,p.y);
@@ -13028,7 +13250,13 @@ cv.addEventListener("pointermove",(e)=>{
   if(down){
     const dx=p.x-down.x, dy=p.y-down.y;
     if(Math.abs(dx)>4||Math.abs(dy)>4) down.moved=true;
-    if(S.dragNode){ const w=toWorld(p.x,p.y); S.dragNode.x=w.x; S.dragNode.y=w.y; S.dragNode.vx=0; S.dragNode.vy=0; draw(); }
+    if(S.dragNode){
+      const w=toWorld(p.x,p.y);
+      if(S.mode==="build"&&!S.dragNode._moveSnap){ pushUndo(); S.dragNode._moveSnap=true; }
+      S.dragNode.x=w.x; S.dragNode.y=w.y; S.dragNode.vx=0; S.dragNode.vy=0;
+      if(S.mode==="build") S.dragNode.hasXY=true;
+      draw();
+    }
     else if(S.panning){ S.tx=down.tx+dx; S.ty=down.ty+dy; draw(); }
     return;
   }
@@ -13052,7 +13280,8 @@ function endPointer(e){
     if(!down.moved&&down.node){ down.shift?isolate(down.node.id,1):select(down.node.id,false); }
     else if(!down.moved&&!down.node&&insp.classList.contains("open")) closeInspector();
   }
-  if(S.dragNode&&S.layout!=="force") S.dragNode.pinned=false;
+  if(S.dragNode){ delete S.dragNode._moveSnap;
+    if(S.layout!=="force") S.dragNode.pinned=false; }
   S.dragNode=null; S.panning=false; down=null;
   stage.classList.remove("dragging");
 }
@@ -13066,6 +13295,11 @@ cv.addEventListener("wheel",(e)=>{
 },{passive:false});
 cv.addEventListener("dblclick",(e)=>{
   const p=localXY(e), n=nodeAt(p.x,p.y);
+  if(S.mode==="build"){
+    if(n){ select(n.id,false); setTimeout(()=>$("eTitle")?.focus(),40); }
+    else { const w=toWorld(p.x,p.y); addNode(w.x,w.y); }
+    return;
+  }
   if(n&&n.link) window.open(n.link,"_blank","noopener");
   else if(n) toggleCollapse(n.id);
 });
@@ -13162,6 +13396,7 @@ window.addEventListener("keydown",(e)=>{
   if(e.key==="/"&&!typing){ e.preventDefault(); qEl.focus(); qEl.select(); return; }
   if(typing) return;
   if(e.key==="Escape"){
+    if(S.linkFrom){ S.linkFrom=null; $("linking").classList.remove("on"); return; }
     if(rail.classList.contains("open")&&isMobile()) closeRail();
     else if(S.isolateSet) isolate(null);
     else if(S.query){ qEl.value=""; search(""); }
@@ -13170,6 +13405,9 @@ window.addEventListener("keydown",(e)=>{
   else if(e.key==="0") fitView();
   else if(e.key==="+"||e.key==="=") zoomAt(centreX(),usableH()/2,1.3);
   else if(e.key==="-"||e.key==="_") zoomAt(centreX(),usableH()/2,1/1.3);
+  else if((e.key==="Delete"||e.key==="Backspace")&&S.sel&&S.mode==="build"){ e.preventDefault(); deleteNode(S.sel); }
+  else if((e.key==="z"||e.key==="Z")&&(e.metaKey||e.ctrlKey)&&S.mode==="build"){
+    e.preventDefault(); e.shiftKey?redo():undo(); }
   else if(e.key==="f"&&S.sel) isolate(S.sel,1);
   else if(e.key==="e"&&S.sel) toggleCollapse(S.sel);
   else if(e.key==="Enter"&&S.sel){ const n=M.byId.get(S.sel); if(n.link) window.open(n.link,"_blank","noopener"); }
@@ -13185,12 +13423,396 @@ window.addEventListener("keydown",(e)=>{
   }
 });
 
+/* ══════════════════════════════════════════════════════════════════
+   SIDEBAR RESIZE
+   ══════════════════════════════════════════════════════════════════ */
+const RAIL_MIN=224, RAIL_MAX=620;
+let railDrag=null;
+const railResize=$("railResize");
+function setRailWidth(px){
+  const w=Math.max(RAIL_MIN,Math.min(RAIL_MAX,px));
+  document.documentElement.style.setProperty("--rail-w", w+"px");
+  railResize.setAttribute("aria-valuenow", String(Math.round(w)));
+  /* widths changed, so every cached overflow measurement is now stale */
+  for(const el of rail.querySelectorAll(".mq.over")){
+    el.classList.remove("over"); el.style.removeProperty("--mq-d");
+  }
+  resize();
+}
+railResize.addEventListener("pointerdown",(e)=>{
+  if(isMobile()) return;
+  railResize.setPointerCapture(e.pointerId);
+  railDrag={x:e.clientX, w:rail.offsetWidth};
+  railResize.classList.add("active");
+  document.body.style.cursor="col-resize";
+  document.body.style.userSelect="none";
+  e.preventDefault();
+});
+railResize.addEventListener("pointermove",(e)=>{
+  if(!railDrag) return;
+  setRailWidth(railDrag.w + (e.clientX-railDrag.x));
+});
+function endRailDrag(){
+  if(!railDrag) return;
+  railDrag=null; railResize.classList.remove("active");
+  document.body.style.cursor=""; document.body.style.userSelect="";
+}
+railResize.addEventListener("pointerup",endRailDrag);
+railResize.addEventListener("pointercancel",endRailDrag);
+railResize.addEventListener("dblclick",()=>{ setRailWidth(296); toast("Sidebar width reset"); });
+railResize.addEventListener("keydown",(e)=>{
+  const step=e.shiftKey?48:16;
+  if(e.key==="ArrowLeft"){ e.preventDefault(); setRailWidth(rail.offsetWidth-step); }
+  if(e.key==="ArrowRight"){ e.preventDefault(); setRailWidth(rail.offsetWidth+step); }
+  if(e.key==="Home"){ e.preventDefault(); setRailWidth(296); }
+});
+railResize.setAttribute("role","separator");
+railResize.setAttribute("aria-valuemin",String(RAIL_MIN));
+railResize.setAttribute("aria-valuemax",String(RAIL_MAX));
+
+/* ══════════════════════════════════════════════════════════════════
+   MARQUEE — only for labels that genuinely overflow. Narrowing the
+   sidebar is exactly when this matters, so it is measured live rather
+   than guessed at build time.
+   ══════════════════════════════════════════════════════════════════ */
+function measureMarquee(el){
+  const inner=el.firstElementChild;
+  if(!inner) return;
+  const over=inner.scrollWidth-el.clientWidth;
+  if(over>2){
+    el.classList.add("over");
+    el.style.setProperty("--mq-d", over+8+"px");
+    el.style.setProperty("--mq-dur", Math.max(2.4, (over+8)/38).toFixed(2)+"s");
+  }else{
+    el.classList.remove("over");
+    el.style.removeProperty("--mq-d");
+  }
+}
+for(const host of [rail, insp]){
+  host.addEventListener("pointerover",(e)=>{
+    const el=e.target.closest?.(".mq");
+    if(el) measureMarquee(el);
+  });
+  host.addEventListener("focusin",(e)=>{
+    const b=e.target.closest?.("button");
+    if(!b) return;
+    for(const el of b.querySelectorAll(".mq")){ measureMarquee(el); el.classList.add("run"); }
+  });
+  host.addEventListener("focusout",(e)=>{
+    const b=e.target.closest?.("button");
+    if(b) for(const el of b.querySelectorAll(".mq")) el.classList.remove("run");
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   BUILD MODE
+   ══════════════════════════════════════════════════════════════════ */
+const undoStack=[], redoStack=[];
+function snap(){
+  return JSON.stringify({
+    title:M.title, subtitle:M.subtitle, base:M.base,
+    clusters:M.clusters,
+    nodes:M.nodes.map(n=>({id:n.id,title:n.title,desc:n.desc,link:n.link,
+      type:n.type,cluster:n.cluster,x:n.x,y:n.y})),
+    edges:M.edges });
+}
+function pushUndo(){
+  undoStack.push(snap());
+  if(undoStack.length>60) undoStack.shift();
+  redoStack.length=0;
+  syncUndoButtons();
+}
+function restore(json){
+  const o=JSON.parse(json);
+  const keepLayout=S.layout, keepSel=S.sel, keepMode=S.mode;
+  o.types=M.types;
+  load(o);
+  S.layout=keepLayout; S.mode=keepMode;
+  if(keepSel&&M.byId.has(keepSel)) S.sel=keepSel;
+  runLayout(false); buildTree();
+  if(S.mode==="build"){ syncBuild(); if(S.sel) select(S.sel,false); }
+}
+function undo(){
+  if(!undoStack.length) return toast("Nothing to undo");
+  redoStack.push(snap()); restore(undoStack.pop()); syncUndoButtons(); toast("Undone");
+}
+function redo(){
+  if(!redoStack.length) return toast("Nothing to redo");
+  undoStack.push(snap()); restore(redoStack.pop()); syncUndoButtons(); toast("Redone");
+}
+function syncUndoButtons(){
+  for(const id of ["bUndo","mUndo"]){ const b=$(id); if(b) b.disabled=!undoStack.length; }
+  const r=$("bRedo"); if(r) r.disabled=!redoStack.length;
+}
+
+function uniqueId(base){
+  let s=(base||"node").toLowerCase().replace(/[^\p{L}\p{N}]+/gu,"-").replace(/^-+|-+$/g,"").slice(0,60)||"node";
+  if(!M.byId.has(s)) return s;
+  let k=2; while(M.byId.has(s+"-"+k)) k++;
+  return s+"-"+k;
+}
+function reindex(){
+  M.byId=new Map(M.nodes.map(n=>[n.id,n]));
+  M.kids=new Map(); M.parents=new Map(); M.inc=new Map();
+  for(const n of M.nodes){ M.kids.set(n.id,[]); M.inc.set(n.id,[]); }
+  for(const e of M.edges){
+    M.inc.get(e.from).push(e); M.inc.get(e.to).push(e);
+    if(e.kind==="contains"&&!M.parents.has(e.to)){ M.parents.set(e.to,e.from); M.kids.get(e.from).push(e.to); }
+  }
+}
+function addNode(wx,wy){
+  pushUndo();
+  const id=uniqueId("node");
+  const cl=(M.clusters[0]||{id:"default"}).id;
+  const n={id,title:"Untitled node",desc:"",link:null,type:"page",cluster:cl,
+           x:wx,y:wy,vx:0,vy:0,pinned:false,hasXY:true};
+  M.nodes.push(n); reindex();
+  S.layout="manual";
+  buildLegend(); buildChips(); buildTree(); select(id,false); draw();
+  setTimeout(()=>{ const t=$("eTitle"); if(t){ t.focus(); t.select(); } },40);
+  return n;
+}
+function deleteNode(id){
+  if(!M.byId.has(id)) return;
+  pushUndo();
+  M.nodes=M.nodes.filter(n=>n.id!==id);
+  M.edges=M.edges.filter(e=>e.from!==id&&e.to!==id);
+  reindex();
+  if(S.sel===id){ S.sel=null; closeInspector(true); }
+  buildLegend(); buildChips(); buildTree(); draw();
+  toast("Node deleted");
+}
+function addEdge(from,to,kind){
+  if(from===to) return toast("A node cannot link to itself");
+  if(M.edges.some(e=>e.from===from&&e.to===to&&e.kind===kind)) return toast("That link already exists");
+  pushUndo();
+  M.edges.push({from,to,kind:kind||"contains"});
+  reindex(); buildTree(); draw();
+  toast(`Linked to “${M.byId.get(to).title}”`);
+}
+function removeEdge(from,to,kind){
+  pushUndo();
+  const i=M.edges.findIndex(e=>e.from===from&&e.to===to&&e.kind===kind);
+  if(i>=0) M.edges.splice(i,1);
+  reindex(); buildTree(); draw();
+  if(S.sel) select(S.sel,false);
+}
+/* edge hit test: sample the same curve the renderer draws */
+function edgeAt(sx,sy){
+  const p=toWorld(sx,sy), tol=(S.touch?16:9)/S.scale;
+  for(const e of M.edges){
+    const a=M.byId.get(e.from), b=M.byId.get(e.to);
+    if(!a||!b||!visible(a)||!visible(b)) continue;
+    const dx=b.x-a.x, dy=b.y-a.y;
+    const cx=(a.x+b.x)/2-dy*0.07, cy=(a.y+b.y)/2+dx*0.07;
+    for(let i=1;i<12;i++){
+      const t=i/12, u=1-t;
+      const x=u*u*a.x+2*u*t*cx+t*t*b.x, y=u*u*a.y+2*u*t*cy+t*t*b.y;
+      if(Math.hypot(x-p.x,y-p.y)<tol) return e;
+    }
+  }
+  return null;
+}
+
+function setTool(t){
+  S.tool=t; S.linkFrom=null;
+  for(const b of document.querySelectorAll("[data-tool]"))
+    b.setAttribute("aria-pressed", String(b.dataset.tool===t));
+  $("linking").classList.remove("on");
+  cv.style.cursor = t==="add" ? "copy" : t==="delete" ? "not-allowed" : "grab";
+}
+function startLink(id){
+  S.linkFrom=id; setToolButtons("connect"); S.tool="connect";
+  $("linkingText").textContent=`Linking from “${M.byId.get(id).title}” — click the target node`;
+  $("linking").classList.add("on");
+}
+function setToolButtons(t){
+  for(const b of document.querySelectorAll("[data-tool]"))
+    b.setAttribute("aria-pressed", String(b.dataset.tool===t));
+}
+$("linkCancel").onclick=()=>{ S.linkFrom=null; $("linking").classList.remove("on"); };
+
+function setMode(m){
+  S.mode=m;
+  for(const b of document.querySelectorAll("[data-mode]"))
+    b.setAttribute("aria-pressed", String(b.dataset.mode===m));
+  $("railExplore").hidden = m!=="explore";
+  $("railBuild").hidden   = m!=="build";
+  $("mobarBuild").hidden  = m!=="build";
+  const ml=$("mobarLayout"); if(ml) ml.hidden = m==="build";
+  const ls=$("layoutSeg"); if(ls && !isMobile()) ls.hidden = m==="build";
+  if(m==="build"){
+    S.layout="manual"; setTool("select"); syncBuild();
+    toast("Build mode — add nodes, connect them, then export");
+  }else{
+    S.linkFrom=null; $("linking").classList.remove("on");
+    cv.style.cursor="grab";
+    if(M.nodes.some(n=>!n.hasXY)) { S.layout="radial"; runLayout(true); }
+  }
+  if(S.sel) select(S.sel,false); else closeInspector(true);
+  draw();
+}
+function syncBuild(){
+  $("bTitle").value=M.title; $("bSub").value=M.subtitle; $("bBase").value=M.base||"";
+  buildClusterEditor(); syncUndoButtons();
+}
+function buildClusterEditor(){
+  const ul=$("clEdit"); ul.innerHTML="";
+  M.clusters.forEach((c,i)=>{
+    const li=document.createElement("li");
+    const col=document.createElement("input");
+    col.type="color"; col.value=/^#[0-9a-f]{6}$/i.test(c.color)?c.color:"#747a87";
+    col.setAttribute("aria-label","Colour for "+c.label);
+    col.oninput=()=>{ c.color=col.value; colorCache.clear(); buildLegend(); buildTree(); draw(); };
+    col.onchange=()=>pushUndo();
+    const name=document.createElement("input");
+    name.type="text"; name.value=c.label;
+    name.setAttribute("aria-label","Name for section "+c.label);
+    name.onchange=()=>{
+      const v=name.value.trim()||c.id;
+      if(c.label===v) return;
+      pushUndo(); c.label=v; buildLegend(); if(S.sel) select(S.sel,false);
+    };
+    const x=document.createElement("button");
+    x.className="x"; x.type="button"; x.title="Remove section"; x.setAttribute("aria-label","Remove "+c.label);
+    x.innerHTML=`<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>`;
+    x.onclick=()=>{
+      if(M.clusters.length<2) return toast("Keep at least one section");
+      if(M.nodes.some(n=>n.cluster===c.id)) return toast("Move its nodes to another section first");
+      pushUndo(); M.clusters.splice(i,1); colorCache.clear();
+      buildClusterEditor(); buildLegend(); draw();
+    };
+    li.append(col,name,x); ul.appendChild(li);
+  });
+}
+$("bAddCluster").onclick=()=>{
+  pushUndo();
+  let base="section", id=base, k=2;
+  while(M.clusters.some(c=>c.id===id)) id=base+"-"+(k++);
+  M.clusters.push({id,label:"New section",color:oklchToHex(0.55,0.14,(M.clusters.length*47)%360)});
+  colorCache.clear(); buildClusterEditor(); buildLegend();
+  if(S.sel) select(S.sel,false);
+};
+for(const [id,prop] of [["bTitle","title"],["bSub","subtitle"],["bBase","base"]]){
+  const el=$(id);
+  el.onchange=()=>{
+    const v=el.value.trim();
+    if(M[prop]===v) return;                 /* a repeated change event is not an edit */
+    pushUndo(); M[prop]=v;
+    mapTitle.textContent=M.title; document.title=M.title+" — Nodemap";
+  };
+}
+$("bBlank").onclick=()=>{
+  if(!confirm("Start a new blank map? Anything unexported is lost.")) return;
+  load({title:"New map",subtitle:"",base:"",
+    clusters:[{id:"main",label:"Main",color:oklchToHex(0.55,0.15,262)}],
+    nodes:[{id:"start",title:"Start here",desc:"Select this node and edit it, or use Add node.",
+            link:null,type:"page",cluster:"main",x:0,y:0}],
+    edges:[]});
+  S.layout="manual"; S.scale=1; S.tx=W/2; S.ty=H/2;
+  undoStack.length=0; redoStack.length=0;
+  setMode("build"); select("start",true);
+};
+$("bImport").onclick=()=>$("file").click();
+$("bJSON").onclick=()=>{ download(slugName()+".json",toJSON(),"application/json"); toast("JSON exported"); };
+$("bMD").onclick=()=>{ download(slugName()+".md",toMarkdown(),"text/markdown"); toast("Markdown exported"); };
+$("mJSON").onclick=()=>{ download(slugName()+".json",toJSON(),"application/json"); toast("JSON exported"); };
+$("mMD").onclick=()=>{ download(slugName()+".md",toMarkdown(),"text/markdown"); toast("Markdown exported"); };
+$("bUndo").onclick=undo; $("mUndo").onclick=undo; $("bRedo").onclick=redo;
+for(const b of document.querySelectorAll("[data-tool]")) b.onclick=()=>setTool(b.dataset.tool);
+for(const b of document.querySelectorAll("[data-mode]")) b.onclick=()=>setMode(b.dataset.mode);
+
+/* ── node editor form ──────────────────────────────────────────────── */
+function buildEditor(id){
+  const n=M.byId.get(id); if(!n) return;
+  $("inspRead").hidden=true; $("inspEdit").hidden=false;
+  const cl=M.clusters.find(c=>c.id===n.cluster)||{label:n.cluster};
+  $("iKind").innerHTML=`<span class="sw" style="background:${clusterColor(n.cluster)}"></span>
+    Editing · ${esc(cl.label)}`;
+  $("iTitle").textContent=n.title||"Untitled node";
+  $("eTitle").value=n.title; $("eDesc").value=n.desc||"";
+  $("eLink").value=n.link||""; $("eId").value=n.id;
+
+  const ts=$("eType"); ts.innerHTML="";
+  const kinds=[...new Set([...M.types,"page","portal","section","collection","pdf","audio","video","image","external","gap","file"])];
+  for(const t of kinds){
+    const o=document.createElement("option"); o.value=t; o.textContent=TYPE_LABEL[t]||t;
+    if(t===n.type) o.selected=true; ts.appendChild(o);
+  }
+  const cs=$("eCluster"); cs.innerHTML="";
+  for(const c of M.clusters){
+    const o=document.createElement("option"); o.value=c.id; o.textContent=c.label;
+    if(c.id===n.cluster) o.selected=true; cs.appendChild(o);
+  }
+
+  let pending=false;
+  const commit=(fn)=>()=>{ if(!pending){ pushUndo(); pending=true; } fn();
+    $("iTitle").textContent=n.title||"Untitled node"; buildTree(); draw(); };
+  $("eTitle").oninput=commit(()=>{ n.title=$("eTitle").value; });
+  $("eDesc").oninput =commit(()=>{ n.desc =$("eDesc").value; });
+  $("eLink").oninput =commit(()=>{ n.link =$("eLink").value.trim()||null; });
+  for(const el of [$("eTitle"),$("eDesc"),$("eLink")]) el.onblur=()=>{ pending=false; };
+  $("eType").onchange=()=>{ pushUndo(); n.type=$("eType").value;
+    if(!M.types.includes(n.type)) M.types.push(n.type);
+    buildChips(); buildTree(); draw(); };
+  $("eCluster").onchange=()=>{ pushUndo(); n.cluster=$("eCluster").value;
+    buildLegend(); buildTree(); buildEditor(id); draw(); };
+  $("eId").onchange=()=>{
+    const v=$("eId").value.trim();
+    if(!v||v===n.id){ $("eId").value=n.id; return; }
+    if(M.byId.has(v)){ toast("That ID is already taken"); $("eId").value=n.id; return; }
+    pushUndo();
+    const old=n.id; n.id=v;
+    for(const e of M.edges){ if(e.from===old) e.from=v; if(e.to===old) e.to=v; }
+    reindex(); S.sel=v; buildTree(); buildEditor(v); draw();
+  };
+  $("eConnect").onclick=()=>startLink(id);
+  $("eDelete").onclick=()=>deleteNode(id);
+
+  /* links on this node, each removable */
+  const box=$("eRels"); box.innerHTML="";
+  const mine=M.edges.filter(e=>e.from===id||e.to===id);
+  const h=document.createElement("div"); h.className="rel-h";
+  h.innerHTML=`<span>Links</span><span>${mine.length}</span>`; box.appendChild(h);
+  if(!mine.length){
+    const p=document.createElement("p");
+    p.className="hint"; p.style.padding="0 8px";
+    p.textContent="No links yet. Use Connect from here, or the Connect tool.";
+    box.appendChild(p);
+  }
+  const ul=document.createElement("ul"); ul.className="rel";
+  for(const e of mine){
+    const other=M.byId.get(e.from===id?e.to:e.from); if(!other) continue;
+    const out=e.from===id;
+    const li=document.createElement("li");
+    li.style.display="flex"; li.style.alignItems="center"; li.style.gap="4px";
+    const b=document.createElement("button"); b.type="button"; b.style.flex="1 1 auto";
+    b.innerHTML=`<span class="dot" style="background:${clusterColor(other.cluster)}"></span>
+      <span class="t mq"><span>${out?"→":"←"} ${esc(other.title)}</span></span>
+      <span class="k">${esc(e.kind)}</span>`;
+    b.onclick=()=>select(other.id,true);
+    const x=document.createElement("button");
+    x.className="x"; x.type="button"; x.style.cssText="width:26px;height:26px;border-radius:4px;color:var(--ink-3);flex:0 0 auto";
+    x.setAttribute("aria-label","Remove link to "+other.title);
+    x.innerHTML=`<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>`;
+    x.onclick=()=>removeEdge(e.from,e.to,e.kind);
+    li.append(b,x); ul.appendChild(li);
+  }
+  box.appendChild(ul);
+
+  insp.classList.add("open");
+  if(isMobile()) insp.style.setProperty("--sheet-y", SNAP[snapIdx]);
+}
+
 /* responsive plumbing */
 function syncBreakpoint(){
   const m=isMobile();
   for(const el of document.querySelectorAll(".mob-only")) el.hidden=!m;
   for(const el of document.querySelectorAll(".desk-only")) el.hidden=m;
   mobar.style.display=m?"flex":"none";
+  const ls=$("layoutSeg"); if(ls) ls.hidden = m || S.mode==="build";
+  $("mobarBuild").hidden = !(m && S.mode==="build");
+  const ml=$("mobarLayout"); if(ml) ml.hidden = m && S.mode==="build";
   if(!m){ closeRail(); insp.style.removeProperty("--sheet-y"); }
   else insp.style.setProperty("--sheet-y",SNAP[snapIdx]);
   resize();
@@ -13203,6 +13825,7 @@ window.addEventListener("orientationchange",()=>setTimeout(syncBreakpoint,250));
 THEME_DARK=window.matchMedia("(prefers-color-scheme: dark)").matches;
 syncBreakpoint();
 load(DATA);
+syncUndoButtons();
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>draw());
 </script>
 </body>
